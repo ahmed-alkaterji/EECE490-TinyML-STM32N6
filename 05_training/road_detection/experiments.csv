@@ -1,0 +1,3 @@
+run,input,epochs,float mAP,int8 mAP,AP person,AP bicycle,AP car,AP motorcycle,AP bus,AP truck,params,float_MB,int8_KB
+main,256,120,34.0,33.2,47.1,18.3,24.0,34.2,61.6,14.1,913460,4.91,1174.3
+192 input,192,40,,27.2,42.7,13.6,19.0,28.9,53.2,6.0,913460,4.91,1174.3

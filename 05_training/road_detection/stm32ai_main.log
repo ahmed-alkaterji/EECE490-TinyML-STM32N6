@@ -1,0 +1,16 @@
+operation_mode: chain_tqe
+Dataset : custom_dataset
+Model type : st_yoloxn
+Model file : /content/st_yoloxn_d033_w025_256_person.keras
+The last epoch history :
+['epoch', 'learning_rate', 'loss', 'val_loss', 'val_map', 'val_mpre', 'val_mrec']
+['99', '1.5625000742147677e-05', '1175.836669921875', '1393.693115234375', '0.34668971704586676', '0.49310402216278976', '0.35106273097667146']
+Training runtime : 5646 s
+Average time per epoch : 56.46 s
+[2026-11-28 15:31:49,120][absl][INFO] - Function `function` contains input name(s) resource with unsupported characters which will be renamed to st_yolo_x_1_head_1_class_out_1_convolution_readvariableop_resource in the SavedModel.
+[2026-11-28 15:31:50,043][absl][INFO] - Function `function` contains input name(s) resource with unsupported characters which will be renamed to st_yolo_x_1_head_1_class_out_1_convolution_readvariableop_resource in the SavedModel.
+Quantized TFLite object detection model dataset used: custom_dataset
+quantized_model_mpre: 47.2
+quantized_model_mrec: 35.1
+quantized_model_map: 33.2
+operation finished: chain_tqe

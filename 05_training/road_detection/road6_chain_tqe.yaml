@@ -1,0 +1,83 @@
+# ST model zoo config for the road-detection model (train -> quantize int8 -> evaluate int8), one job.
+# Settings from our run (stm32ai_main.log in this folder): st_yoloxn_d033_w025, 256x256, Adam 0.001,
+# batch 64, max 120 epochs, EarlyStopping patience 25, ReduceLROnPlateau 0.5 / 8 / 1e-6, seed 127.
+# Paths assume Colab: dataset unzipped to /content/coco_road6, ST pretrained model in /content.
+# Run from stm32ai-modelzoo-services/object_detection:
+#   python stm32ai_main.py --config-path /content --config-name road6_chain_tqe.yaml
+general:
+  project_name: road6_st_yoloxn_256
+  logs_dir: logs
+  saved_models_dir: saved_models
+  display_figures: false
+  global_seed: 127
+
+operation_mode: chain_tqe
+
+model:
+  model_type: st_yoloxn
+  model_path: /content/st_yoloxn_d033_w025_256_person.keras
+  input_shape: (256,256,3)
+
+dataset:
+  format: darknet_yolo
+  dataset_name: darknet_yolo
+  class_names: [person, bicycle, car, motorcycle, bus, truck]
+  download_data: false
+  exclude_unlabeled: true
+  train_images_path: /content/coco_road6/train
+  train_annotations_path: /content/coco_road6/train
+  val_images_path: /content/coco_road6/val
+  val_annotations_path: /content/coco_road6/val
+  test_images_path: /content/coco_road6/test
+  test_annotations_path: /content/coco_road6/test
+  quantization_path: /content/coco_road6/train
+  quantization_split: 0.1
+
+preprocessing:
+  rescaling: {scale: 1/255, offset: 0}
+  resizing: {aspect_ratio: fit, interpolation: nearest}
+  color_mode: rgb
+
+data_augmentation:
+  random_crop:
+    crop_center_x: (0.25, 0.75)
+    crop_center_y: (0.25, 0.75)
+    crop_width: (0.6, 0.9)
+    crop_height: (0.6, 0.9)
+    change_rate: 0.5
+  random_flip: {mode: horizontal}
+  random_brightness: {factor: 0.3}
+  random_contrast: {factor: 0.4}
+  random_rotation: {factor: 0.02, fill_mode: reflect, interpolation: nearest}
+
+training:
+  dropout: null
+  batch_size: 64
+  epochs: 120
+  optimizer:
+    Adam: {learning_rate: 0.001}
+  callbacks:
+    ReduceLROnPlateau: {monitor: val_loss, factor: 0.5, patience: 8, min_lr: 1.0e-6}
+    EarlyStopping: {monitor: val_loss, patience: 25, restore_best_weights: true, verbose: 1}
+
+postprocessing:
+  confidence_thresh: 0.001
+  NMS_thresh: 0.5
+  IoU_eval_thresh: 0.5
+  plot_metrics: true
+  max_detection_boxes: 100
+
+quantization:
+  quantizer: TFlite_converter
+  quantization_type: PTQ
+  quantization_input_type: uint8
+  quantization_output_type: float
+  granularity: per_channel
+  export_dir: quantized_models
+
+mlflow:
+  uri: ./mlruns
+
+hydra:
+  run:
+    dir: ./experiments/road6_${now:%Y_%m_%d_%H_%M_%S}

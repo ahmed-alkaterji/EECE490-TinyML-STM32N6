@@ -1,0 +1,22 @@
+# Colab already ships tensorflow, numpy, scipy, pandas, opencv. Do NOT reinstall tensorflow.
+ultralytics>=8.3.0,<8.4
+insightface==0.7.3
+onnxruntime-gpu>=1.18
+tensorflow-datasets>=4.9
+importlib_resources   # needed by tensorflow-datasets on Python 3.13
+fiftyone          # Open Images V7 downloader
+roboflow          # Roboflow Universe downloader (free API key)
+kagglehub         # MSU OEP dataset (Kaggle credentials)
+opencv-python-headless
+scipy
+pandas
+pyyaml
+tqdm
+requests
+# int8 TFLite export (ultralytics' auto-install of these fails on Colab: its extra NVIDIA index is unreachable)
+onnx2tf>=1.26.3
+sng4onnx>=1.0.1
+onnx_graphsurgeon>=0.3.26
+ai-edge-litert>=1.2.0
+onnxslim>=0.1.71
+# tf_keras must match Colab's TensorFlow version, so the notebook installs it separately

@@ -1,0 +1,143 @@
+# =====================================================================
+#  Exam Proctor on STM32N6570-DK  -  single configuration file
+#  Scenario: ONE examinee in front of the camera; face AND desk must stay visible.
+#  Every script reads this file. Edit here, not in the code.
+# =====================================================================
+
+paths:
+  work_dir: /content/work                                  # fast local disk (datasets)
+  out_dir: /content/drive/MyDrive/exam_proctor_n6/outputs  # persistent (models, logs)
+  # override with env vars EXAM_WORK_DIR / EXAM_OUT_DIR
+
+# ---------------------------------------------------------------------
+# Model 1: object detector (YOLOv8n, int8, Neural-ART NPU)
+# ---------------------------------------------------------------------
+detector:
+  # face       -> is the examinee there / how many people
+  # person     -> second person entering the scene
+  # phone      -> any phone (in hand, on desk, at ear)
+  # headphones -> headphones / earbuds / headset
+  # book       -> book, notebook, notes
+  # screen     -> laptop, tablet, monitor (second device)
+  classes: [person, face, phone, headphones, book, screen]
+  imgsz: 320
+  base_weights: yolov8n.pt
+  epochs: 100
+  batch: 64
+  patience: 30
+  calib_images: 300
+  eval_images: 600
+
+# ---------------------------------------------------------------------
+# Detection dataset sources (01_build_detection_dataset.py)
+# ---------------------------------------------------------------------
+data:
+  max_side: 640                # every stored image is resized to <= 640 px
+  min_box_px: 3
+
+  teachers:                    # fill labels a source does not provide
+    face_conf: 0.50            # InsightFace SCRFD
+    coco_weights: yolov8x.pt   # person / phone / book / laptop / tv
+    coco_conf: 0.50
+    world_weights: yolov8x-worldv2.pt   # open-vocabulary, used on video frames
+    world_conf: 0.30
+
+  # 1) In-domain: webcam proctoring images from Roboflow Universe (free API key needed:
+  #    Colab secret ROBOFLOW_API_KEY). version 0 = newest version available.
+  #    Add more projects here; classes are mapped by name (see teachers.ALIASES).
+  roboflow:
+    enabled: true
+    max_train_per_project: 6000
+    projects:
+      - {workspace: online-exam-cheating-detection-kvdul, project: online-proctoring-system-x27ou-e7abr, version: 0}
+      - {workspace: cp2-sgbvv, project: offline-exam-monitoring, version: 0}
+
+  # 2) In-domain video: MSU Online Exam Proctoring (OEP) dataset - webcam videos of
+  #    single examinees with cheating intervals. Kaggle handle below (Colab secrets
+  #    KAGGLE_USERNAME / KAGGLE_KEY). Frames are auto-labelled by the teachers.
+  #    The last subjects are held out for the end-to-end test (09_eval_oep.py).
+  oep:
+    enabled: true
+    kaggle_handle: raajanwankhade/oep-dataset
+    test_frac: 0.33
+    frame_every_s: 2.0
+    max_frames_per_video: 400
+
+  # 3) Open Images V7 (through FiftyOne): the best public source of phones in hands,
+  #    headphones and tablets. Uses the OI test split (125k images) for training because the
+  #    OI train split's 2.3 GB label file runs Colab out of RAM. Max images per class
+  #    (fewer are taken if the split has fewer):
+  open_images:
+    enabled: true
+    train_per_class: {"Mobile phone": 4000, "Headphones": 3000, "Tablet computer": 1200,
+                      "Book": 1200, "Laptop": 800, "Computer monitor": 600}
+    val_per_class: 250
+    map: {"Mobile phone": phone, "Headphones": headphones, "Tablet computer": screen,
+          "Book": book, "Laptop": screen, "Computer monitor": screen}
+
+  # 4) COCO 2017: exhaustive person/phone/book/laptop/tv labels, plus HARD NEGATIVES
+  #    (remotes, mice, keyboards, cups, scissors: objects that look like phones in a hand).
+  coco:
+    enabled: true
+    map: {person: person, "cell phone": phone, book: book, laptop: screen, tv: screen}
+    max_person_only_train: 2500
+    max_person_only_val: 400
+    hard_negative_classes: [remote, mouse, keyboard, cup, scissors, "wine glass", bottle]
+    max_hard_negative_train: 2000
+    background_frac: 0.03
+
+  # 5) YOUR OWN recordings (most valuable!). Run 08_autolabel_own_data.py, review the
+  #    labels, then list the produced folders here (or pass --extra on the command line).
+  own_data_dirs: []
+
+# ---------------------------------------------------------------------
+# Model 2: head-pose estimator (MobileNetV2, yaw / pitch / roll)
+# ---------------------------------------------------------------------
+headpose:
+  imgsz: 128
+  store_size: 160
+  store_scale: 1.6
+  eval_scale: 1.35            # crop side = 1.35 x face box (also on the MCU)
+  train_scale_min: 1.10
+  num_bins: 66
+  bin_width: 3.0
+  alpha: 0.75
+  epochs: 40
+  batch: 128
+  lr: 0.001
+  reg_weight: 0.1
+  val_frac: 0.03
+  calib_images: 300
+
+# ---------------------------------------------------------------------
+# Proctoring rules (PC demo + OEP evaluation; mirrored in stm32/proctor_app.c)
+# ---------------------------------------------------------------------
+# Tuned with 10_tune_rules.py on the 8 held-out MSU OEP videos (exam on the COMPUTER screen):
+#   before: caught 18.0% of cheating intervals, 0.56 false alarms/min
+#   after : caught 40.0%, 0.19 false alarms/min  (leave-one-video-out check: 37.3%, 0.16/min)
+# phone_conf 0.65 instead of the search's 0.75: at 0.75 the phone alert never fires at all.
+rules:
+  det_conf: 0.35
+  nms_iou: 0.50
+  phone_conf: 0.65            # lower values gave many false "phone" alarms on OEP desks
+  object_conf: 0.6
+  forbidden_objects: [phone, headphones, screen, book]   # remove "book" for open-book exams
+  max_persons: 1
+  calib_s: 3.0                # examinee looks at the exam for 3 s at the start
+  yaw_thresh_deg: 30.0        # |yaw - baseline| above this = looking sideways
+  pitch_thresh_deg: 15        # |pitch - baseline| (up or down)
+  look_down_enabled: true     # exam on the computer: looking down at the desk = reading notes
+  look_up_enabled: false      # looking up was not a cheating signal on OEP
+  pitch_up_sign: 1            # set to -1 if the demo shows pitch DEcreasing when you look up
+  tamper_dark: 18             # mean grey level below this = camera covered / lights off
+  tamper_flat: 6              # grey std below this = lens covered (uniform image)
+  tamper_moved: 120           # mean |thumb - reference| above this = camera moved (45 fired on light changes)
+  hold_s:
+    phone: 0.4
+    forbidden_object: 1.0
+    multi_person: 0.6
+    no_face: 1.0
+    look_away: 2.0
+    look_down: 4.0
+    camera_tamper: 4.0
+  clear_s: 1.0

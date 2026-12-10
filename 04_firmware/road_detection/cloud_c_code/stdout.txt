@@ -1,0 +1,124 @@
+>>> stedgeai generate --model yoloxn_road6_256_int8.tflite --st-neural-art custom@/tmp/stm32ai_service/047fef93-fe95-4405-b0ad-b61410f86185/profile-e19ae324-856e-4a08-a87a-3fe1b38caa15.json --target stm32n6 --optimize.export_hybrid True --name network --workspace workspace --output output
+ST Edge AI Core v4.0.1-20581 7ed50de05
+ >>>> EXECUTING NEURAL ART COMPILER
+   atonn -i "/tmp/stm32ai_service/047fef93-fe95-4405-b0ad-b61410f86185/output/yoloxn_road6_256_int8_OE_3_3_1.onnx" --json-quant-file "/tmp/stm32ai_service/047fef93-fe95-4405-b0ad-b61410f86185/output/yoloxn_road6_256_int8_OE_3_3_1_Q.json" -g "network.c" --load-mdesc "/app/stm32ai/Utilities/configs/stm32n6.mdesc" --load-mpool "/app/stm32ai/Utilities/linux/targets/stm32/resources/NPU/STM32N6xx/stm32n6.mpool" --load-cdesc cortex-m55.cdesc --save-mpool-file "/tmp/stm32ai_service/047fef93-fe95-4405-b0ad-b61410f86185/workspace/neural_art__network/stm32n6.mpool" --out-dir-prefix "/tmp/stm32ai_service/047fef93-fe95-4405-b0ad-b61410f86185/workspace/neural_art__network/" --network-name "network" --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --optimization 3 --enable-virtual-mem-pools --Ocache-opt --cache-maintenance --Oauto-sched --Omax-ca-pipe 4 --output-info-file "c_info.json" --generate-stai
+ <<<< DONE EXECUTING NEURAL ART COMPILER
+ >>>> EXECUTING EPOCH_CONTROLLER POST_PROCESSING
+ <<<< DONE EXECUTING EPOCH_CONTROLLER POST_PROCESSING
+ Exec/report summary (generate)
+ -----------------------------------------------------------------------------------------------------------------------
+ model file         :   yoloxn_road6_256_int8.tflite          
+ type               :   tflite                                                                                          
+ c_name             :   network                                                                                         
+ compression        :   lossless                                                                                        
+ options            :   allocate-inputs, allocate-outputs, use-lite-runtime, use-st-ai                                  
+ optimization       :   balanced                                                                                        
+ target/series      :   stm32n6npu                                                                                      
+ workspace dir      :   workspace                             
+ output dir         :   output                                
+ model_fmt          :   float                                                                                           
+ model_name         :   yoloxn_road6_256_int8                                                                           
+ model_hash         :   0x3e156638010b12cb51866c91e91ddc43                                                              
+ params #           :   890,369 items (892.18 KiB)                                                                      
+ -----------------------------------------------------------------------------------------------------------------------
+ input 1/1          :   'Input_0_out_0', uint8(1x256x256x3), 192.00 KBytes, QLinear(0.003921569,0,uint8), activations   
+ output 1/3         :   'Transpose_482_out_0', f32(1x16x16x11), 11.00 KBytes, activations                               
+ output 2/3         :   'Transpose_535_out_0', f32(1x32x32x11), 44.00 KBytes, activations                               
+ output 3/3         :   'Transpose_429_out_0', f32(1x8x8x11), 2.75 KBytes, activations                                  
+ outputs (total)    :   57.75 KBytes                                                                                    
+ macc               :   218,307,808                                                                                     
+ weights (ro)       :   907,105 B (885.84 KiB) (1 segment) / -2,654,371(-74.5%) vs float model                          
+ activations (rw)   :   638,976 B (624.00 KiB) (2 segments) *                                                           
+ ram (total)        :   638,976 B (624.00 KiB) = 638,976 + 0 + 0                                                        
+ -----------------------------------------------------------------------------------------------------------------------
+ (*) 'input'/'output' buffers are allocated in the activations buffer
+Computing AI RT data/code size (target=stm32n6npu)..
+Compilation details
+   ---------------------------------------------------------------------------------
+Compiler version: 1.1.3-275
+Compiler arguments:  -i yoloxn_road6_256_int8_OE_3_3_1.onnx --json-quant-file yoloxn_road6_256_int8_OE_3_3_1_Q.json -g network.c --load-mdesc stm32n6.mdesc --load-mpool stm32n6.mpool --load-cdesc cortex-m55.cdesc --save-mpool-file stm32n6.mpool --out-dir-prefix neural_art__network/ --network-name network --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --optimization 3 --enable-virtual-mem-pools --Ocache-opt --cache-maintenance --Oauto-sched --Omax-ca-pipe 4 --output-info-file c_info.json --generate-stai
+====================================================================================
+Memory usage information  (input/output buffers are included in activations)
+   ---------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:    192.000 kB /    448.000 kB  ( 42.86 % used) -- weights:          0  B (  0.00 % used)  activations:    192.000 kB ( 42.86 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:    432.000 kB /    448.000 kB  ( 96.43 % used) -- weights:          0  B (  0.00 % used)  activations:    432.000 kB ( 96.43 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:    885.845 kB /    112.000 MB  (  0.77 % used) -- weights:    885.845 kB (  0.77 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+Total:                                             1.474 MB                                  -- weights:    885.845 kB                  activations:    624.000 kB
+====================================================================================
+Used memory ranges
+   ---------------------------------------------------------------------------------
+	npuRAM4    [0x34270000 - 0x342E0000]: 0x34270000-0x342A0000
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x3434C000
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x710DD770
+====================================================================================
+Epochs details
+   ---------------------------------------------------------------------------------
+Total number of epochs                               121
+>> pure software (SW) epochs                           5
+>> hybrid epochs (using both software and hardware)    0
+>> pure hardware (HW or EC) epochs                   116  (implemented in 6 epoch controller blobs/meta epochs)
++----------------------+------+------------------+
+| epoch ID             | Type |     Details      |
++----------------------+------+------------------+
+| epochs    2 -> 64    |  EC  |                  |
+| epoch_65             |  SW  |      Resize      |
+| epochs   67 -> 75    |  EC  |                  |
+| epoch_76             |  SW  |      Resize      |
+| epochs   78 -> 100   |  EC  |                  |
+| epoch_102            |  SW  | DequantizeLinear |
+| epochs  103 -> 121   |  EC  |                  |
+| epoch_123            |  SW  | DequantizeLinear |
+| epochs  124 -> 132   |  EC  |                  |
+| epoch_134            |  SW  | DequantizeLinear |
+| <no executed epochs> |  EC  |                  |
++----------------------+------+------------------+
+====================================================================================
+ Requested memory size by section - "stm32n6npu" target
+ ------------------------------- -------- ----------- ------ ---------
+ module                              text      rodata   data       bss
+ ------------------------------- -------- ----------- ------ ---------
+ EC Blobs                              10     220,416      0         0
+ network.o                            984      59,218      0         0
+ NetworkRuntime1201_CM55_GCC.a      8,044          16      0         0
+ stai_network.o                         0           0      0         0
+ lib (toolchain)*                     896         624      0         0
+ ll atonn runtime                   4,060       2,290      0        13
+ ------------------------------- -------- ----------- ------ ---------
+ RT total**                        13,994     282,564      0        13
+ ------------------------------- -------- ----------- ------ ---------
+ weights                                0     907,105      0         0
+ activations                            0           0      0   638,976
+ io                                     0           0      0         0
+ ------------------------------- -------- ----------- ------ ---------
+ TOTAL                             13,994   1,189,669      0   638,989
+ ------------------------------- -------- ----------- ------ ---------
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  Summary - "stm32n6npu" target
+  --------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)      %
+  --------------------------------------------------
+  RT total        296,558   24.6%         13   0.0%
+  --------------------------------------------------
+  TOTAL         1,203,663            638,989
+  --------------------------------------------------
+  *  rt/total
+ Generated files (9)
+ --------------------------------------------------------------------------------------------------------
+ yoloxn_road6_256_int8_OE_3_3_1.onnx
+ yoloxn_road6_256_int8_OE_3_3_1_Q.json
+ network.c
+ stai_network.c
+ stai_network.h
+ network_c_info.json
+ network_atonbuf.xSPI2.raw
+ network.h
+ network_ecblobs.h
+Creating txt report file network_generate_report.txt
+elapsed time (GENERATE): 17.212s

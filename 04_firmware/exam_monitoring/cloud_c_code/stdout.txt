@@ -1,0 +1,157 @@
+>>> stedgeai generate --model proctor_combined_int8.tflite --st-neural-art custom@/tmp/stm32ai_service/48a3ad76-2180-4337-958c-2dacd7367382/profile-734149bd-1dba-4fe2-9c8f-0048da2f3ed2.json --target stm32n6 --optimize.export_hybrid True --name network --workspace workspace --output output
+ST Edge AI Core v4.0.1-20581 7ed50de05
+ >>>> EXECUTING NEURAL ART COMPILER
+   atonn -i "/tmp/stm32ai_service/48a3ad76-2180-4337-958c-2dacd7367382/output/proctor_combined_int8_OE_3_3_1.onnx" --json-quant-file "/tmp/stm32ai_service/48a3ad76-2180-4337-958c-2dacd7367382/output/proctor_combined_int8_OE_3_3_1_Q.json" -g "network.c" --load-mdesc "/app/stm32ai/Utilities/configs/stm32n6.mdesc" --load-mpool "/app/stm32ai/Utilities/linux/targets/stm32/resources/NPU/STM32N6xx/stm32n6.mpool" --load-cdesc cortex-m55.cdesc --save-mpool-file "/tmp/stm32ai_service/48a3ad76-2180-4337-958c-2dacd7367382/workspace/neural_art__network/stm32n6.mpool" --out-dir-prefix "/tmp/stm32ai_service/48a3ad76-2180-4337-958c-2dacd7367382/workspace/neural_art__network/" --network-name "network" --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --optimization 3 --enable-virtual-mem-pools --Ocache-opt --cache-maintenance --Oauto-sched --Omax-ca-pipe 4 --output-info-file "c_info.json" --generate-stai
+ <<<< DONE EXECUTING NEURAL ART COMPILER
+ >>>> EXECUTING EPOCH_CONTROLLER POST_PROCESSING
+ <<<< DONE EXECUTING EPOCH_CONTROLLER POST_PROCESSING
+ Exec/report summary (generate)
+ -------------------------------------------------------------------------------------------------------------------------
+ model file         :   proctor_combined_int8.tflite            
+ type               :   tflite                                                                                            
+ c_name             :   network                                                                                           
+ compression        :   lossless                                                                                          
+ options            :   allocate-inputs, allocate-outputs, use-lite-runtime, use-st-ai                                    
+ optimization       :   balanced                                                                                          
+ target/series      :   stm32n6npu                                                                                        
+ workspace dir      :   workspace                               
+ output dir         :   output                                  
+ model_fmt          :   sa/sa per tensor                                                                                  
+ model_name         :   proctor_combined_int8                                                                             
+ model_hash         :   0xecbdfd22dea32ae5e8dd3952bb02991b                                                                
+ params #           :   4,608,864 items (4.45 MiB)                                                                        
+ -------------------------------------------------------------------------------------------------------------------------
+ input 1/2          :   'Input_261_out_0', uint8(1x320x320x3), 300.00 KBytes, QLinear(0.003921569,0,uint8), activations   
+ input 2/2          :   'Input_5_out_0', uint8(1x128x128x3), 48.00 KBytes, QLinear(1.000000000,0,uint8), activations      
+ inputs (total)     :   348.00 KBytes                                                                                     
+ output 1/2         :   'Transpose_854_out_0', f32(1x10x2100), 82.03 KBytes, activations                                  
+ output 2/2         :   'Dequantize_260_out_0', f32(1x198), 792 Bytes, activations                                        
+ outputs (total)    :   82.80 KBytes                                                                                      
+ macc               :   1,096,771,219                                                                                     
+ weights (ro)       :   4,705,761 B (4.49 MiB) (1 segment) / -13,729,695(-74.5%) vs float model                           
+ activations (rw)   :   1,284,096 B (1.22 MiB) (3 segments) *                                                             
+ ram (total)        :   1,284,096 B (1.22 MiB) = 1,284,096 + 0 + 0                                                        
+ -------------------------------------------------------------------------------------------------------------------------
+ (*) 'input'/'output' buffers are allocated in the activations buffer
+Computing AI RT data/code size (target=stm32n6npu)..
+Compilation details
+   ---------------------------------------------------------------------------------
+Compiler version: 1.1.3-275
+Compiler arguments:  -i proctor_combined_int8_OE_3_3_1.onnx --json-quant-file proctor_combined_int8_OE_3_3_1_Q.json -g network.c --load-mdesc stm32n6.mdesc --load-mpool stm32n6.mpool --load-cdesc cortex-m55.cdesc --save-mpool-file stm32n6.mpool --out-dir-prefix neural_art__network/ --network-name network --native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --Oauto-sched --enable-epoch-controller --optimization 3 --enable-virtual-mem-pools --Ocache-opt --cache-maintenance --Oauto-sched --Omax-ca-pipe 4 --output-info-file c_info.json --generate-stai
+====================================================================================
+Memory usage information  (input/output buffers are included in activations)
+   ---------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:    364.000 kB /    448.000 kB  ( 81.25 % used) -- weights:          0  B (  0.00 % used)  activations:    364.000 kB ( 81.25 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:    444.000 kB /    448.000 kB  ( 99.11 % used) -- weights:          0  B (  0.00 % used)  activations:    444.000 kB ( 99.11 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:    446.000 kB /    448.000 kB  ( 99.55 % used) -- weights:          0  B (  0.00 % used)  activations:    446.000 kB ( 99.55 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:      4.488 MB /    112.000 MB  (  4.01 % used) -- weights:      4.488 MB (  4.01 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+Total:                                             5.712 MB                                  -- weights:      4.488 MB                  activations:      1.225 MB
+====================================================================================
+Used memory ranges
+   ---------------------------------------------------------------------------------
+	npuRAM3    [0x34200000 - 0x34270000]: 0x34200000-0x3425B000
+	npuRAM4    [0x34270000 - 0x342E0000]: 0x34270000-0x342DF000
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x3434F800
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x7147CDF0
+====================================================================================
+Epochs details
+   ---------------------------------------------------------------------------------
+Total number of epochs                               168
+>> pure software (SW) epochs                           3
+>> hybrid epochs (using both software and hardware)   20
+>> pure hardware (HW or EC) epochs                   145  (implemented in 19 epoch controller blobs/meta epochs)
++----------------------+--------+------------------+
+| epoch ID             |  Type  |     Details      |
++----------------------+--------+------------------+
+| epochs    2 -> 7     |   EC   |                  |
+| epoch_8              | Hybrid |      Split       |
+| epochs   10 -> 24    |   EC   |                  |
+| epoch_25             | Hybrid |      Split       |
+| epochs   26 -> 48    |   EC   |                  |
+| epoch_49             | Hybrid |      Split       |
+| epochs   51 -> 70    |   EC   |                  |
+| epoch_71             | Hybrid |      Split       |
+| epochs   73 -> 94    |   EC   |                  |
+| epoch_95             | Hybrid |   DepthToSpace   |
+| epoch_96             | Hybrid |      Concat      |
+| epochs   97 -> 100   |   EC   |                  |
+| epoch_101            |   SW   | DequantizeLinear |
+| epochs  102 -> 106   |   EC   |                  |
+| epoch_107            | Hybrid |   DepthToSpace   |
+| epoch_108            | Hybrid |      Concat      |
+| epochs  109 -> 119   |   EC   |                  |
+| epoch_120            | Hybrid |      Concat      |
+| epochs  121 -> 125   |   EC   |                  |
+| epoch_126            | Hybrid |      Concat      |
+| epochs  127 -> 134   |   EC   |                  |
+| epoch_135            | Hybrid |      Concat      |
+| epochs  136 -> 140   |   EC   |                  |
+| epoch_141            | Hybrid |      Concat      |
+| epochs  142 -> 154   |   EC   |                  |
+| epoch_155            | Hybrid |      Concat      |
+| <no executed epochs> |   EC   |                  |
+| epoch_158            | Hybrid |      Slice       |
+| epoch_159            | Hybrid |      Slice       |
+| epochs  160 -> 160   |   EC   |                  |
+| epoch_161            | Hybrid |    Transpose     |
+| epochs  162 -> 162   |   EC   |                  |
+| epoch_163            |   SW   |     Softmax      |
+| epochs  164 -> 165   |   EC   |                  |
+| epoch_166            | Hybrid |      Slice       |
+| epoch_167            | Hybrid |      Slice       |
+| epochs  168 -> 170   |   EC   |                  |
+| epoch_171            | Hybrid |      Concat      |
+| epochs  172 -> 172   |   EC   |                  |
+| epoch_173            | Hybrid |      Concat      |
+| epoch_174            |   SW   | DequantizeLinear |
+| epochs  176 -> 176   |   EC   |                  |
++----------------------+--------+------------------+
+====================================================================================
+ Requested memory size by section - "stm32n6npu" target
+ ------------------------------- -------- ----------- ------ -----------
+ module                              text      rodata   data         bss
+ ------------------------------- -------- ----------- ------ -----------
+ EC Blobs                              36     338,368      0           0
+ network.o                          1,460     134,699      0           0
+ NetworkRuntime1201_CM55_GCC.a     13,828           0      0           0
+ stai_network.o                         0           0      0           0
+ lib (toolchain)*                     896         624      0           0
+ ll atonn runtime                  14,658       6,472    312       1,741
+ ------------------------------- -------- ----------- ------ -----------
+ RT total**                        30,878     480,163    312       1,741
+ ------------------------------- -------- ----------- ------ -----------
+ weights                                0   4,705,761      0           0
+ activations                            0           0      0   1,284,096
+ io                                     0           0      0           0
+ ------------------------------- -------- ----------- ------ -----------
+ TOTAL                             30,878   5,185,924    312   1,285,837
+ ------------------------------- -------- ----------- ------ -----------
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  Summary - "stm32n6npu" target
+  --------------------------------------------------
+               FLASH (ro)     %*    RAM (rw)      %
+  --------------------------------------------------
+  RT total        511,353   9.8%       2,053   0.2%
+  --------------------------------------------------
+  TOTAL         5,217,114          1,286,149
+  --------------------------------------------------
+  *  rt/total
+ Generated files (9)
+ --------------------------------------------------------------------------------------------------------
+ proctor_combined_int8_OE_3_3_1.onnx
+ proctor_combined_int8_OE_3_3_1_Q.json
+ network.c
+ stai_network.c
+ stai_network.h
+ network_c_info.json
+ network_atonbuf.xSPI2.raw
+ network.h
+ network_ecblobs.h
+Creating txt report file network_generate_report.txt
+elapsed time (GENERATE): 27.576s

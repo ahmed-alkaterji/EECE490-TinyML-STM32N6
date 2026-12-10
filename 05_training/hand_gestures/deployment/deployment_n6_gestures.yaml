@@ -1,0 +1,53 @@
+# Deploy the hand-gesture model (st_yoloxn, 256x256, int8) to the STM32N6570-DK.
+# Copy this file into  <model zoo>/object_detection/config_file_examples/  and run from <model zoo>/object_detection:
+#   python stm32ai_main.py --config-path ./config_file_examples/ --config-name deployment_n6_gestures.yaml
+# Lines marked  # <-- CHECK  depend on the PC: fix them before running.
+
+operation_mode: deployment
+
+general:
+  project_name: hagrid_media_control_st_yoloxn_256
+
+model:
+  model_type: st_yoloxn
+  # The int8 model from Colab (Drive: eece490_gestures/experiments/eval_<date>/quantized_models/quantized_model.tflite)
+  model_path: C:/st_ai/models/gestures_st_yoloxn_256_int8.tflite        # <-- CHECK
+
+dataset:
+  dataset_name: darknet_yolo
+  # Same order as in training: class index 0 = like, ..., 6 = no_gesture
+  class_names: [like, dislike, palm, fist, peace, ok, no_gesture]
+
+preprocessing:
+  resizing:
+    aspect_ratio: fit          # same as training (image stretched to 256x256)
+    interpolation: nearest
+  color_mode: rgb
+
+postprocessing:
+  confidence_thresh: 0.5       # raise (e.g. 0.6) if there are false detections, lower if gestures are missed
+  NMS_thresh: 0.5
+  IoU_eval_thresh: 0.5
+  max_detection_boxes: 10
+
+tools:
+  stedgeai:
+    optimization: balanced
+    on_cloud: False
+    path_to_stedgeai: C:/ST/STEdgeAI/4.0/Utilities/windows/stedgeai.exe        # <-- CHECK
+  path_to_cubeIDE: C:/ST/STM32CubeIDE_1.17.0/STM32CubeIDE/stm32cubeide.exe    # <-- CHECK
+
+deployment:
+  c_project_path: ../application_code/object_detection/STM32N6/
+  IDE: GCC
+  verbosity: 1
+  hardware_setup:
+    serie: STM32N6
+    board: STM32N6570-DK
+
+mlflow:
+  uri: ./tf/src/experiments_outputs/mlruns
+
+hydra:
+  run:
+    dir: ./tf/src/experiments_outputs/deploy_${now:%Y_%m_%d_%H_%M_%S}

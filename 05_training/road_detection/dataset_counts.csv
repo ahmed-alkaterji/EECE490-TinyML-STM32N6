@@ -1,0 +1,9 @@
+,images,images,images,boxes,boxes,boxes
+split,test,train,val,test,train,val
+class,,,,,,
+person,183,3273,189,583,10927,614
+bicycle,58,1626,56,108,2905,92
+car,144,1965,156,380,5319,381
+motorcycle,73,1571,55,154,3059,92
+bus,75,1585,84,96,2241,115
+truck,100,1500,113,145,2223,182
